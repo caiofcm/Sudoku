@@ -116,7 +116,7 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .strat.nofig{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "body"}
 .strat figure{grid-area:fig}.strat .sh{grid-area:head}.strat .sb{grid-area:body}
 @media(max-width:720px){.strat{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "fig" "body";grid-template-rows:auto}.strat figure{max-width:380px;margin-bottom:14px}}
-.strat figure{margin:0}
+.strat figure{margin:0 0 14px}
 .strat figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
 .strat h3{font-size:26px;line-height:1.1;margin:0 0 8px}
 .strat p,.strat li{margin:0 0 10px;max-width:62ch}
@@ -210,7 +210,7 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 <section class="page" id="pg-estrategias" hidden aria-label="Estratégias">
   <div class="pbar"><button class="iconbtn" data-close aria-label="Voltar ao jogo"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Estratégias</h2></div>
   <div class="pin">
-    <p class="lead">As técnicas que a Dica usa, da mais simples à mais difícil. Os níveis do jogo seguem esta escada: o Fácil e o Médio saem só com as duas primeiras, e o Radical exige ir além do X-Wing.</p>
+    <p class="lead">As técnicas que a Dica usa, da mais simples à mais difícil. Os níveis do jogo seguem esta escada: o Fácil e o Médio saem só com as duas primeiras, e o Radical exige os Wings ou técnicas ainda mais longas.</p>
     <p class="legend"><span><i style="background:var(--hint)"></i>casas-chave</span><span><i style="background:var(--zone)"></i>área analisada</span><span><i style="background:var(--errbg)"></i>casa bloqueada</span><span><i style="background:var(--err)"></i>nota eliminada</span></p>
     <p class="note">Como ler: L3C5 é a linha 3, coluna 5. Os blocos vão de 1 a 9, da esquerda para a direita e de cima para baixo.</p>
     <nav class="toc" id="toc"></nav>
@@ -293,10 +293,21 @@ function coreFactory(){
         for(let a=0;a<9;a++)if(L[a])for(let z=a+1;z<9;z++)if(L[z]&&L[a][0]===L[z][0]&&L[a][1]===L[z][1]){const el=[],cells=[];
           for(const x of L[a])for(const i of UNITS[k?x:9+x]){const li=k?i%9:(i/9|0);if(li===a||li===z){cells.push(i);continue}if(!g[i]&&(c[i]&m))el.push([i,d])}
           if(el.length)return{t:'elim',el,lvl:4,tech:'X-Wing',cells,why:`O ${d} forma um retângulo: ${k?'nas colunas':'nas linhas'} ${a+1} e ${z+1} ele só cabe nas mesmas duas ${k?'linhas':'colunas'}, então sai do resto dessas ${k?'linhas':'colunas'}.`}}}}
+    const fm=m=>'('+digits(m).join(',')+')';
+    for(let p=0;p<81;p++){if(g[p]||pop(c[p])!==2)continue;
+      const W=PEERS[p].filter(i=>!g[i]&&pop(c[i])===2&&pop(c[i]&c[p])===1);
+      for(const a of W)for(const b of W){if(a>=b)continue;const za=c[a]&~c[p];if(za!==(c[b]&~c[p])||(c[a]&c[p])===(c[b]&c[p]))continue;
+        const z=dig(za),el=PEERS[a].filter(i=>i!==b&&i!==p&&!g[i]&&(c[i]&za)&&PEERS[b].includes(i));
+        if(el.length)return{t:'elim',el:el.map(i=>[i,z]),lvl:5,tech:'XY-Wing',cells:[p,a,b],why:`Pivô ${cn(p)} ${fm(c[p])} com pinças ${cn(a)} ${fm(c[a])} e ${cn(b)} ${fm(c[b])}: uma das pinças com certeza é ${z}, então o ${z} sai de ${el.map(cn).join(', ')}, que enxerga${el.length>1?'m':''} as duas.`}}}
+    for(let p=0;p<81;p++){if(g[p]||pop(c[p])!==3)continue;
+      const W=PEERS[p].filter(i=>!g[i]&&pop(c[i])===2&&!(c[i]&~c[p]));
+      for(const a of W)for(const b of W){if(a>=b||c[a]===c[b]||(c[a]|c[b])!==c[p])continue;const zm=c[a]&c[b];if(pop(zm)!==1)continue;
+        const z=dig(zm),el=PEERS[p].filter(i=>i!==a&&i!==b&&!g[i]&&(c[i]&zm)&&PEERS[a].includes(i)&&PEERS[b].includes(i));
+        if(el.length)return{t:'elim',el:el.map(i=>[i,z]),lvl:5,tech:'XYZ-Wing',cells:[p,a,b],why:`Pivô ${cn(p)} ${fm(c[p])} com pinças ${cn(a)} ${fm(c[a])} e ${cn(b)} ${fm(c[b])}: o ${z} está em uma das três, então sai de ${el.map(cn).join(', ')}, que enxerga${el.length>1?'m':''} todas elas.`}}}
     return null}
 
   function apply(g,c,s){if(s.t==='place'){g[s.i]=s.d;c[s.i]=0;for(const p of PEERS[s.i])c[p]&=~bit(s.d)}else for(const [i,d] of s.el)c[i]&=~bit(d)}
-  function rate(p){const g=p.slice(),c=cands(g);let mx=0;for(let n=0;n<400;n++){const s=step(g,c);if(!s)break;if(s.lvl>mx)mx=s.lvl;apply(g,c,s)}return g.every(v=>v)?mx:5}
+  function rate(p){const g=p.slice(),c=cands(g);let mx=0;for(let n=0;n<400;n++){const s=step(g,c);if(!s)break;if(s.lvl>mx)mx=s.lvl;apply(g,c,s)}return g.every(v=>v)?mx:6}
 
   function make(floor,deep){const sol=search(new Array(81).fill(0),'rand',1),p=sol.slice();let clues=81;
     for(const i of shuffle([...Array(41).keys()])){const pair=i===40?[40]:[i,80-i];if(clues-pair.length<floor)continue;
@@ -304,7 +315,7 @@ function coreFactory(){
     if(deep)for(const i of shuffle([...Array(81).keys()])){if(!p[i])continue;const v=p[i];p[i]=0;if(search(p,'count',2)===1)clues--;else p[i]=v}
     return{p,sol,clues}}
 
-  const CFG={facil:[40,1,1,1500],medio:[31,1,1,1500],dificil:[0,2,2,3000],expert:[0,3,4,4000],radical:[0,5,5,7000]};
+  const CFG={facil:[40,1,1,1500],medio:[31,1,1,1500],dificil:[0,2,2,3000],expert:[0,3,4,4000],radical:[0,5,6,7000]};
   function generate(lv){const [floor,lo,hi,ms]=CFG[lv]||CFG.medio,t0=Date.now();let best=null,bs=1e9;
     do{const x=make(floor,lv==='radical');x.lvl=rate(x.p);
       const off=x.lvl<lo?lo-x.lvl:x.lvl>hi?x.lvl-hi:0,sc=off*100+(lv==='radical'?x.clues:0);
@@ -526,21 +537,27 @@ const STRATS=[
   fig:{unit:[...colC(3),...colC(8)],focus:[rc(2,3),rc(2,8),rc(6,3),rc(6,8)],poly:[rc(2,3),rc(2,8),rc(6,8),rc(6,3)],
    c:obj([[rc(2,3),[3]],[rc(2,8),[3]],[rc(6,3),[3]],[rc(6,8),[3]],[rc(4,3),[3]],[rc(8,3),[3]],[rc(9,8),[3]]]),on:obj([[rc(2,3),[3]],[rc(2,8),[3]],[rc(6,3),[3]],[rc(6,8),[3]]]),x:obj([[rc(4,3),[3]],[rc(8,3),[3]],[rc(9,8),[3]]])}},
  {id:'s-xywing',name:'XY-Wing',tag:'Radical',
-  txt:['Três casas com dois candidatos cada: um pivô (1,2) e duas pinças que enxergam o pivô, (1,3) e (2,3).','Se o pivô for 1, a pinça (1,3) vira 3. Se for 2, a pinça (2,3) vira 3. De qualquer jeito uma das pinças é 3, então toda casa que enxerga as duas pinças não pode ser 3.'],
+  txt:['Três casas com dois candidatos cada: um pivô (1,2) e duas pinças que enxergam o pivô, (1,3) e (2,3).','Se o pivô for 1, a pinça (1,3) vira 3. Se for 2, a pinça (2,3) vira 3. De qualquer jeito uma das pinças é 3, então toda casa que enxerga as duas pinças não pode ser 3.','Atenção: o 3 não sai do bloco inteiro de cada pinça. Uma casa que enxerga só uma das pinças ainda pode ser 3, porque o 3 pode estar na outra. Só cai a casa que enxerga as duas ao mesmo tempo.'],
   tip:'Aparece muito no Radical. Ligue Auto notas e procure casas de duas notas formando um "L".',
   cap:'Pivô L5C5 (1,2), pinças L5C8 (1,3) e L2C5 (2,3). L2C8 enxerga as duas pinças, então o 3 sai dela.',
   fig:{focus:[rc(5,5),rc(5,8),rc(2,5)],block:[rc(2,8)],rays:[[rc(5,5),rc(5,8)],[rc(5,5),rc(2,5)],[rc(5,8),rc(2,8)],[rc(2,5),rc(2,8)]],
    c:obj([[rc(5,5),[1,2]],[rc(5,8),[1,3]],[rc(2,5),[2,3]],[rc(2,8),[3,4,8]]]),on:obj([[rc(5,5),[1,2]],[rc(5,8),[1,3]],[rc(2,5),[2,3]]]),x:obj([[rc(2,8),[3]]])}},
+ {id:'s-xyzwing',name:'XYZ-Wing',tag:'Radical',
+  txt:['Primo do XY-Wing, mas o pivô tem três candidatos (1,2,3), e as pinças têm (1,3) e (2,3).','Agora o próprio pivô também pode ser o 3. Então o 3 está em alguma das três casas, e só sai das casas que enxergam o pivô e as duas pinças. Na prática, isso quase sempre fica dentro do bloco do pivô, na linha ou coluna da outra pinça.'],
+  tip:'Procure uma casa de três notas com uma pinça no mesmo bloco e outra na mesma linha ou coluna.',
+  cap:'Pivô L5C5 (1,2,3), pinças L4C4 (1,3) e L5C8 (2,3). L5C4 e L5C6 enxergam as três, então o 3 sai delas.',
+  fig:{unit:boxC(5),focus:[rc(5,5),rc(4,4),rc(5,8)],block:[rc(5,4),rc(5,6)],
+   c:obj([[rc(5,5),[1,2,3]],[rc(4,4),[1,3]],[rc(5,8),[2,3]],[rc(5,4),[3,7]],[rc(5,6),[3,6,9]]]),on:obj([[rc(5,5),[1,2,3]],[rc(4,4),[1,3]],[rc(5,8),[2,3]]]),x:obj([[rc(5,4),[3]],[rc(5,6),[3]]])}},
  {id:'s-avancadas',name:'Para ir além',tag:'Radical',nofig:true,
   txt:['Alguns tabuleiros do Radical pedem técnicas ainda mais longas:'],
   list:['<b>Swordfish</b>: o X-Wing com três linhas e três colunas.','<b>Cadeias e coloração</b>: siga um número por casas onde ele tem só duas opções ("se aqui é 7, ali não é") até achar uma casa que não pode ser 7 em nenhum dos casos.','<b>Tentativa</b>: escolha uma casa com duas notas, suponha uma delas e siga. Se der contradição, a resposta é a outra. É o último recurso.'],
-  tip:'Quando a Dica não acha um passo com as técnicas desta página, ela revela a casa com menos candidatos para destravar o jogo.'}
+  tip:'Quando a Dica não acha um passo com as técnicas acima, ela revela a casa com menos candidatos para destravar o jogo.'}
 ];
 $('toc').innerHTML=STRATS.map(s=>`<a href="#${s.id}">${s.name}</a>`).join('');
 $('strats').innerHTML=STRATS.map(s=>`<article class="strat${s.nofig?' nofig':''}" id="${s.id}">
   ${s.fig?`<figure>${diag(Object.assign({label:s.cap},s.fig))}<figcaption>${s.cap}</figcaption></figure>`:''}
   <div class="sh"><span class="tag${s.tag==='Radical'?' rad':''}">${s.tag}</span><h3>${s.name}</h3></div><div class="sb">${s.txt.map(t=>`<p>${t}</p>`).join('')}${s.list?`<ul>${s.list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}<p class="tip">${s.tip}</p></div></article>`).join('');
-const TKEY={'Único lugar':'s-lugar','Único candidato':'s-candidato','Interseção':'s-intersecao','Par exposto':'s-par-exposto','Par oculto':'s-par-oculto','X-Wing':'s-xwing'};
+const TKEY={'XY-Wing':'s-xywing','XYZ-Wing':'s-xyzwing','Único lugar':'s-lugar','Único candidato':'s-candidato','Interseção':'s-intersecao','Par exposto':'s-par-exposto','Par oculto':'s-par-oculto','X-Wing':'s-xwing'};
 
 /* ---------- navegação entre páginas ---------- */
 let navHere=false;
