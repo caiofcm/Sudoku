@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2443d6">
+<meta name="color-scheme" content="light only">
 <meta name="description" content="Sudokuritiba: sudoku clássico com 5 níveis, do Fácil ao Radical, notas e dicas explicadas.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -21,8 +22,7 @@
    PICTURE: the 9x9 board itself, large, at the top
    COLOUR and TYPE: cobalt band, white board, coral errors, yellow hint glow; Lexend
    LAYOUT: board left + tools right on wide; stacked board, hint, tools, pad on phone */
-:root{color-scheme:light dark;--bg:#ffffff;--band:#2443d6;--ink:#0a0e1f;--muted:#5c6485;--board:#ffffff;--line:#aeb7d3;--thick:#0a0e1f;--user:#1535c9;--err:#d9342a;--errbg:#ffe3e0;--zone:#edf0fb;--same:#d0d9ff;--sel:#bccaff;--hint:#fff3c2;--hintc:#f2b705;--pad:#eff2fb;--padn:#f1f2f5;--numn:#4a4f5e;--pickn:#dfe2e9;--note:#1d2340}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1120;--band:#1c2a80;--ink:#f5f7ff;--muted:#9aa3c7;--board:#121726;--line:#3a4470;--thick:#a3aedb;--user:#a9b8ff;--err:#ff6b60;--errbg:#3d1b22;--zone:#1b2240;--same:#2f3d86;--sel:#33459c;--hint:#40391c;--hintc:#f2c94c;--pad:#1a2038;--padn:#1d202b;--numn:#b9bdcb;--pickn:#2d3241;--note:#d4daf2}}
+:root{color-scheme:light only;--bg:#ffffff;--band:#2443d6;--ink:#0a0e1f;--muted:#5c6485;--board:#ffffff;--line:#aeb7d3;--thick:#0a0e1f;--user:#1535c9;--err:#d9342a;--errbg:#ffe3e0;--zone:#edf0fb;--same:#d0d9ff;--sel:#bccaff;--hint:#fff3c2;--hintc:#f2b705;--pad:#eff2fb;--padn:#f1f2f5;--numn:#4a4f5e;--pickn:#dfe2e9;--note:#1d2340}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}body{overscroll-behavior:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Lexend',system-ui,sans-serif;overflow-x:clip}
@@ -263,7 +263,7 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
     <div class="lvcards" id="lvcards"></div>
     <h3 class="sec">Últimos jogos</h3>
     <div id="recent"></div>
-    <p class="note">Sudokuritiba · versão 10. Vitória perfeita: sem erros e sem dicas. Derrota: chegou a 3 erros. Abandono: começou outro jogo sem terminar. As estatísticas ficam salvas neste aparelho.</p>
+    <p class="note">Sudokuritiba · versão 11. Vitória perfeita: sem erros e sem dicas. Derrota: chegou a 3 erros. Abandono: começou outro jogo sem terminar. As estatísticas ficam salvas neste aparelho.</p>
     <button class="btn ghost" id="resetStats">Zerar estatísticas</button>
   </div>
 </section>
