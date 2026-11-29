@@ -1,5 +1,5 @@
 // Aumente a versão a cada atualização para forçar o novo cache.
-const CACHE = 'sudokuritiba-v3';
+const CACHE = 'sudokuritiba-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
