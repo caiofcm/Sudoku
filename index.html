@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2443d6">
-<meta name="description" content="Sudoku clássico com 5 níveis, do Fácil ao Radical, notas e dicas explicadas.">
+<meta name="description" content="Sudokuritiba: sudoku clássico com 5 níveis, do Fácil ao Radical, notas e dicas explicadas.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sudoku">
+<meta name="apple-mobile-web-app-title" content="Sudokuritiba">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Sudoku Clássico</title>
+<title>Sudokuritiba</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,8 +29,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Lexend',syste
 button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .top{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
-.topin{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
-.brand{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.topin{max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px}
+.topin .levels{grid-column:1/-1}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:12px}
 .brand svg{width:40px;height:40px;flex:none}
 .brand h1{font-size:28px;line-height:1.05;margin:0;font-weight:700}
 .brand small{display:block;font-size:13px;opacity:.82;font-weight:300}
@@ -62,6 +63,7 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .hint[hidden]{display:none}
 .hint h3{margin:0 0 4px;font-size:16px;font-weight:600}
 .hint p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.hint .btn{padding:0 14px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--ink);font-size:13px;font-weight:500;padding:8px 2px;border-radius:12px;min-height:64px;cursor:pointer;position:relative}
@@ -95,6 +97,66 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--user);animation:sp 0.8s linear infinite;margin:6px auto 14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.cell{transition:none}}
+.acts{display:flex;gap:6px;padding-bottom:12px}
+.iconbtn{display:flex;align-items:center;gap:8px;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;min-height:44px;min-width:44px;justify-content:center;padding:0 12px;font-size:14px;font-weight:500;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.25)}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(max-width:560px){.iconbtn span{display:none}.iconbtn{padding:0}}
+.page{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.page[hidden]{display:none}
+.pbar{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px;display:flex;align-items:center;gap:12px}
+.pbar h2{margin:0;font-size:20px;font-weight:600}
+.pin{max-width:900px;margin:0 auto;padding:20px max(4vw,16px) calc(48px + env(safe-area-inset-bottom))}
+.lead{font-size:17px;margin:0 0 14px;max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted);margin:0 0 14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);background:var(--pad);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:500}
+.strat{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"fig head" "fig body";grid-template-rows:auto 1fr;gap:0 32px;align-items:start;padding:26px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
+.strat.nofig{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "body"}
+.strat figure{grid-area:fig}.strat .sh{grid-area:head}.strat .sb{grid-area:body}
+@media(max-width:720px){.strat{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "fig" "body";grid-template-rows:auto}.strat figure{max-width:380px;margin-bottom:14px}}
+.strat figure{margin:0}
+.strat figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
+.strat h3{font-size:26px;line-height:1.1;margin:0 0 8px}
+.strat p,.strat li{margin:0 0 10px;max-width:62ch}
+.strat ul{padding-left:20px;margin:0 0 10px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:10px;background:var(--pad);color:var(--user);margin-bottom:8px}
+.tag.rad{background:#ff5a4e;color:#fff}
+.tip{font-size:14px;color:var(--muted)}
+.tip b{color:var(--ink);font-weight:600}
+.mg{width:100%;height:auto;display:block}
+.mg .bgc{fill:var(--board)}.mg .u{fill:var(--zone)}.mg .k{fill:var(--errbg)}.mg .f{fill:var(--hint)}
+.mg .thin{stroke:var(--line);stroke-width:1}.mg .thick{stroke:var(--thick);stroke-width:2}.mg .frame{fill:none;stroke:var(--thick);stroke-width:2.5}
+.mg text{text-anchor:middle;font-family:Lexend,system-ui,sans-serif}
+.mg .gv{fill:var(--ink);font-size:22px;font-weight:600}
+.mg .cd{fill:var(--muted);font-size:10.5px;font-weight:500}.mg .cd.on{fill:var(--user);font-weight:700}.mg .cd.x{fill:var(--err)}
+.mg .st{stroke:var(--err);stroke-width:1.4}
+.mg .ray{stroke:var(--user);stroke-width:2.5;opacity:.7;fill:none}
+.mg .ah{fill:var(--user);opacity:.7}
+.mg .poly{fill:none;stroke:var(--hintc);stroke-width:3;stroke-dasharray:6 4}
+.mg .tgr{fill:none;stroke:var(--hintc);stroke-width:3.5}.mg .tg{fill:var(--user);font-size:24px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis div{background:var(--pad);border-radius:14px;padding:14px 16px}
+.kpis b{display:block;font-size:clamp(24px,6vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--muted)}
+.pin h3.sec{font-size:20px;margin:8px 0 12px}
+.lvcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:28px}
+.lvc{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.lvc h4{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:18px}
+.lvc h4 span{font-size:14px;color:var(--muted);font-weight:500}
+.bar{height:8px;background:var(--pad);border-radius:4px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--user);border-radius:4px}
+.lvc dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0;font-size:14px}
+.lvc dt{color:var(--muted)}.lvc dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px}
+.hist th{text-align:left;font-weight:500;color:var(--muted);padding:8px 6px;border-bottom:1.5px solid var(--line)}
+.hist td{padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hist .n{text-align:right;font-variant-numeric:tabular-nums}
+.res-v{color:var(--user);font-weight:600}.res-d{color:var(--err);font-weight:600}.res-a{color:var(--muted)}
+.empty{color:var(--muted);padding:12px 0 20px}
+.note{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}}
 </style>
 </head>
 <body>
@@ -102,7 +164,11 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
   <div class="topin">
     <div class="brand">
       <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#fff"/><path d="M14 2v36M26 2v36M2 14h36M2 26h36" stroke="#2443d6" stroke-width="2"/><text x="20" y="24.5" font-family="Lexend" font-size="11" font-weight="700" fill="#2443d6" text-anchor="middle">9</text><text x="8" y="12.5" font-family="Lexend" font-size="9" font-weight="600" fill="#141a33" text-anchor="middle">1</text><text x="32" y="36.5" font-family="Lexend" font-size="9" font-weight="600" fill="#141a33" text-anchor="middle">5</text></svg>
-      <h1>Sudoku<small>Clássico, do fácil ao radical</small></h1>
+      <h1>Sudokuritiba<small>Sudoku clássico, do fácil ao radical</small></h1>
+    </div>
+    <div class="acts">
+      <button class="iconbtn" data-go="estrategias" aria-label="Estratégias"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg><span>Estratégias</span></button>
+      <button class="iconbtn" data-go="estatisticas" aria-label="Estatísticas"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Estatísticas</span></button>
     </div>
     <nav class="levels" role="tablist" id="levels"></nav>
   </div>
@@ -126,7 +192,7 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
     <div class="hint" id="hintBox" hidden aria-live="polite">
       <h3 id="hTech"></h3>
       <p id="hWhy"></p>
-      <div class="row"><button class="btn" id="hApply">Aplicar</button><button class="btn ghost" id="hClose">Fechar</button></div>
+      <div class="row"><button class="btn" id="hApply">Aplicar</button><button class="btn ghost" id="hHow">Entender</button><button class="btn ghost" id="hClose">Fechar</button></div>
     </div>
     <div class="tools">
       <button class="tool" id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Desfazer</button>
@@ -140,6 +206,30 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
     <p class="keys">Teclado: 1–9 preenche, setas movem, N alterna notas, A preenche candidatos, H pede dica, Backspace apaga, Ctrl+Z desfaz.</p>
   </section>
 </main>
+
+<section class="page" id="pg-estrategias" hidden aria-label="Estratégias">
+  <div class="pbar"><button class="iconbtn" data-close aria-label="Voltar ao jogo"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Estratégias</h2></div>
+  <div class="pin">
+    <p class="lead">As técnicas que a Dica usa, da mais simples à mais difícil. Os níveis do jogo seguem esta escada: o Fácil e o Médio saem só com as duas primeiras, e o Radical exige ir além do X-Wing.</p>
+    <p class="legend"><span><i style="background:var(--hint)"></i>casas-chave</span><span><i style="background:var(--zone)"></i>área analisada</span><span><i style="background:var(--errbg)"></i>casa bloqueada</span><span><i style="background:var(--err)"></i>nota eliminada</span></p>
+    <p class="note">Como ler: L3C5 é a linha 3, coluna 5. Os blocos vão de 1 a 9, da esquerda para a direita e de cima para baixo.</p>
+    <nav class="toc" id="toc"></nav>
+    <div id="strats"></div>
+  </div>
+</section>
+
+<section class="page" id="pg-estatisticas" hidden aria-label="Estatísticas">
+  <div class="pbar"><button class="iconbtn" data-close aria-label="Voltar ao jogo"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Estatísticas</h2></div>
+  <div class="pin">
+    <div class="kpis" id="kpis"></div>
+    <h3 class="sec">Por nível</h3>
+    <div class="lvcards" id="lvcards"></div>
+    <h3 class="sec">Últimos jogos</h3>
+    <div id="recent"></div>
+    <p class="note">Vitória perfeita: sem erros e sem dicas. Derrota: chegou a 3 erros. Abandono: começou outro jogo sem terminar. As estatísticas ficam salvas neste aparelho.</p>
+    <button class="btn ghost" id="resetStats">Zerar estatísticas</button>
+  </div>
+</section>
 
 <div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 
@@ -243,7 +333,7 @@ const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt=s=>{const h=s/3600|0,m=(s/60|0)%60,x=s%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
-let S=null,hint=null,busy=false;
+let S=null,hint=null,busy=false,pageOpen=false;
 
 $('levels').innerHTML=LV.map(([k,n])=>`<button role="tab" data-lv="${k}" class="${k==='radical'?'rad':''}" aria-selected="false">${n}</button>`).join('');
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button class="num" data-d="${d}" aria-label="Número ${d}">${d}<small></small></button>`).join('');
@@ -278,7 +368,7 @@ function save(){if(S)store.set(KEY,Object.assign({},S,{hist:S.hist.slice(-60),pa
 function anim(i,kind){if(reduce)return;const el=cells[i];
   kind==='ok'?el.animate([{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:220,easing:'ease-out'})
   :el.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:240})}
-const playable=()=>S&&!S.done&&!S.paused&&!S.over&&!busy;
+const playable=()=>S&&!S.done&&!S.paused&&!S.over&&!busy&&!pageOpen;
 function push(){S.hist.push([S.grid.slice(),S.notes.slice()]);if(S.hist.length>200)S.hist.shift()}
 function place(i,d){S.grid[i]=d;S.notes[i]=0;for(const p of C.PEERS[i])S.notes[p]&=~C.bit(d);anim(i,'ok')}
 
@@ -286,7 +376,7 @@ function input(d){if(!playable())return;const i=S.sel;if(i<0||S.puz[i])return;
   if(S.notesMode){if(S.grid[i])return;push();S.notes[i]^=C.bit(d)}
   else{if(S.grid[i]===d||(S.grid[i]&&S.grid[i]===S.sol[i]))return;push();
     if(d===S.sol[i])place(i,d);
-    else{S.grid[i]=d;S.notes[i]=0;S.mistakes++;anim(i,'err');if(S.mistakes>=3){S.over=true;closeHint();render();return overModal()}}}
+    else{S.grid[i]=d;S.notes[i]=0;S.mistakes++;anim(i,'err');if(S.mistakes>=3){S.over=true;S.lost=true;closeHint();render();return overModal()}}}
   closeHint();render();checkWin()}
 function erase(){if(!playable())return;const i=S.sel;if(i<0||S.puz[i])return;
   if(S.grid[i]&&S.grid[i]!==S.sol[i]){push();S.grid[i]=0}else if(!S.grid[i]&&S.notes[i]){push();S.notes[i]=0}else return;
@@ -294,12 +384,13 @@ function erase(){if(!playable())return;const i=S.sel;if(i<0||S.puz[i])return;
 function autoNotes(){if(!playable())return;const c=C.cands(S.grid);let ch=false;for(let i=0;i<81;i++)if(!S.grid[i]&&S.notes[i]!==c[i])ch=true;if(!ch)return;push();for(let i=0;i<81;i++)S.notes[i]=S.grid[i]?0:c[i];closeHint();render()}
 function undo(){if(!S||S.done||busy||!S.hist.length)return;const[g,n]=S.hist.pop();S.grid=g;S.notes=n;closeHint();render()}
 function checkWin(){if(!S.grid.every((v,i)=>v===S.sol[i]))return;S.done=true;closeHint();
-  const best=store.get(BKEY)||{},prev=best[S.lv],rec=!prev||S.time<prev;if(rec){best[S.lv]=S.time;store.set(BKEY,best)}
+  const L=ST.lv[S.lv],prev=L.best;record('v');const rec=!prev||S.time<prev;
   if(!reduce)cells.forEach((el,i)=>el.animate([{transform:'scale(1)'},{transform:'scale(.82)'},{transform:'scale(1)'}],{duration:360,delay:((i/9|0)+i%9)*28}));
   render();
   setTimeout(()=>modal(`<h2>Resolvido!</h2><p>${LVN[S.lv]}${rec?' — novo recorde':' — recorde '+fmt(prev)}</p>
     <div class="stats"><div><b>${fmt(S.time)}</b><span>tempo</span></div><div><b>${S.mistakes}</b><span>erros</span></div><div><b>${S.hints}</b><span>dicas</span></div></div>
-    <div class="row"><button class="btn" data-act="same">Outro ${LVN[S.lv]}</button><button class="btn ghost" data-act="pick">Trocar nível</button></div>`),reduce?0:900)}
+    <p>${L.w} vitória${L.w>1?'s':''} no ${LVN[S.lv]} · sequência de ${ST.streak}</p>
+    <div class="row"><button class="btn" data-act="same">Outro ${LVN[S.lv]}</button><button class="btn ghost" data-act="pick">Trocar nível</button><button class="btn ghost" data-act="stats">Estatísticas</button></div>`),reduce?0:900)}
 
 function getHint(){
   const wr=S.grid.findIndex((v,i)=>v&&v!==S.sol[i]);
@@ -309,12 +400,13 @@ function getHint(){
     if(s.t==='place'){let why=s.why,tech=s.tech;
       if(pre.length){const techs=[...new Set(pre.map(p=>p.tech))];tech=techs.join(' + ')+' → '+s.tech;
         why=pre.slice(0,2).map(p=>p.why).join(' ')+(pre.length>2?` Mais ${pre.length-2} eliminaç${pre.length>3?'ões':'ão'} do mesmo tipo.`:'')+' Com isso: '+s.why}
-      return{i:s.i,d:s.d,tech,cells:[...hl],why}}
+      const hard=[...pre,s].reduce((a,b)=>b.lvl>a.lvl?b:a);
+      return{i:s.i,d:s.d,tech,key:TKEY[hard.tech],cells:[...hl],why}}
     pre.push(s);C.apply(g,c,s)}
   const c0=C.cands(S.grid);let bi=-1,bc=10;for(let i=0;i<81;i++)if(!S.grid[i]&&C.pop(c0[i])<bc){bc=C.pop(c0[i]);bi=i}
-  return{i:bi,d:S.sol[bi],tech:'Revelar célula',cells:[bi],why:`Este ponto exige técnicas avançadas (cadeias e tentativas). Vou revelar ${C.cn(bi)}, a célula com menos candidatos (${bc}): é o ${S.sol[bi]}.`}}
+  return{i:bi,d:S.sol[bi],tech:'Revelar célula',key:'s-avancadas',cells:[bi],why:`Este ponto exige técnicas avançadas (cadeias e tentativas). Vou revelar ${C.cn(bi)}, a célula com menos candidatos (${bc}): é o ${S.sol[bi]}.`}}
 function showHint(){if(!playable())return;hint=getHint();if(!hint.fix)S.hints++;S.sel=hint.i;
-  $('hTech').textContent=hint.tech;$('hWhy').textContent=hint.why;$('hApply').textContent=hint.fix?'Apagar':'Aplicar';$('hintBox').hidden=false;render()}
+  $('hTech').textContent=hint.tech;$('hWhy').textContent=hint.why;$('hApply').textContent=hint.fix?'Apagar':'Aplicar';$('hHow').hidden=!hint.key;$('hintBox').hidden=false;render()}
 function applyHint(){if(!hint||!playable())return;const h=hint;push();if(h.fix)S.grid[h.i]=0;else place(h.i,h.d);S.sel=h.i;closeHint();render();checkWin()}
 function closeHint(){hint=null;$('hintBox').hidden=true}
 
@@ -323,14 +415,14 @@ function closeModal(){$('modal').hidden=true}
 function pickModal(){modal(`<h2>Novo jogo</h2><p>Escolha a dificuldade.</p><div class="lvlist">${LV.map(([k,n,d])=>`<button data-act="lv" data-lv="${k}">${n}<span>${d}</span></button>`).join('')}</div>${S&&!S.done&&!S.over?'<button class="btn ghost" data-act="close" style="width:100%">Voltar ao jogo</button>':''}`)}
 function overModal(){modal(`<h2>Fim de jogo</h2><p>Você cometeu 3 erros.</p><div class="row"><button class="btn" data-act="second">Segunda chance</button><button class="btn ghost" data-act="pick">Novo jogo</button></div>`)}
 function askLevel(lv){if(S&&!S.done&&!S.over&&S.hist.length)modal(`<h2>Começar ${LVN[lv]}?</h2><p>O jogo atual será abandonado.</p><div class="row"><button class="btn" data-act="lv" data-lv="${lv}">Começar</button><button class="btn ghost" data-act="close">Cancelar</button></div>`);else start(lv)}
-async function start(lv){if(busy)return;busy=true;closeHint();
+async function start(lv){if(busy)return;if(S&&!S.done)record(S.lost?'d':'a');busy=true;closeHint();
   modal(`<div class="spin"></div><h2 style="text-align:center;font-size:20px">Gerando ${LVN[lv]}…</h2><p style="text-align:center;margin:0">${lv==='radical'?'Procurando um tabuleiro que resista à lógica simples.':'Um instante.'}</p>`);
   const x=await genAsync(lv);
-  S={lv,puz:x.p,sol:x.sol,grid:x.p.slice(),notes:Array(81).fill(0),sel:x.p.indexOf(0),notesMode:false,mistakes:0,hints:0,time:0,hist:[],done:false,over:false,paused:false};
+  S={lv,puz:x.p,sol:x.sol,grid:x.p.slice(),notes:Array(81).fill(0),sel:x.p.indexOf(0),notesMode:false,mistakes:0,hints:0,time:0,hist:[],done:false,over:false,paused:false,lost:false,rec:false};
   busy=false;closeModal();render()}
 
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='lv')start(b.dataset.lv);else if(a==='close')closeModal();else if(a==='pick')pickModal();else if(a==='same')start(S.lv);
+  if(a==='lv')start(b.dataset.lv);else if(a==='close')closeModal();else if(a==='pick')pickModal();else if(a==='same')start(S.lv);else if(a==='stats'){closeModal();go('estatisticas')}else if(a==='reset'){resetStats();closeModal()}
   else if(a==='second'){S.over=false;S.mistakes=2;closeModal();undo()}});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!busy&&S&&!S.done&&!S.over)closeModal()});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!busy)askLevel(b.dataset.lv)});
@@ -338,11 +430,11 @@ board.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c&&S&&!S
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)input(+b.dataset.d)});
 $('undo').onclick=undo;$('autoBtn').onclick=autoNotes;$('erase').onclick=erase;$('hintBtn').onclick=showHint;
 $('notesBtn').onclick=()=>{if(S){S.notesMode=!S.notesMode;render()}};
-$('hApply').onclick=applyHint;$('hClose').onclick=()=>{closeHint();render()};
+$('hApply').onclick=applyHint;$('hHow').onclick=()=>{if(hint&&hint.key)go(hint.key)};$('hClose').onclick=()=>{closeHint();render()};
 $('newBtn').onclick=()=>{if(!busy)pickModal()};
 $('pause').onclick=()=>{if(S&&!S.done&&!S.over){S.paused=!S.paused;render()}};
 $('resume').onclick=()=>{S.paused=false;render()};
-document.addEventListener('keydown',e=>{if(!S||!$('modal').hidden)return;const k=e.key;
+document.addEventListener('keydown',e=>{if(pageOpen&&e.key==='Escape'&&$('modal').hidden)return closePage();if(!S||!$('modal').hidden||pageOpen)return;const k=e.key;
   if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();return undo()}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^[1-9]$/.test(k))return input(+k);
@@ -355,9 +447,122 @@ document.addEventListener('keydown',e=>{if(!S||!$('modal').hidden)return;const k
     if(mv===-1)i=r*9+(c+8)%9;else if(mv===1)i=r*9+(c+1)%9;else i=(i+mv+81)%81;S.sel=i;render()}});
 setInterval(()=>{if(playable()&&!document.hidden){S.time++;$('time').textContent=fmt(S.time);if(S.time%5===0)save()}},1000);
 
+/* ---------- estatísticas ---------- */
+const SKEY='sudokuritiba-stats';
+const blankLv=()=>({p:0,w:0,l:0,a:0,best:0,tt:0,perf:0});
+let ST=store.get(SKEY);
+function normST(){if(!ST||typeof ST!=='object'||!ST.lv)ST={lv:{},streak:0,bestStreak:0,recent:[]};LV.forEach(([k])=>{ST.lv[k]=Object.assign(blankLv(),ST.lv[k]||{})});ST.recent=Array.isArray(ST.recent)?ST.recent:[]}
+normST();
+{const ob=store.get(BKEY)||{};for(const k in ob)if(ST.lv[k]&&!ST.lv[k].best&&ob[k]>0)ST.lv[k].best=ob[k]}
+function record(r){if(!S||S.rec)return;if(r==='a'&&!S.hist.length&&S.time<20)return;S.rec=true;const L=ST.lv[S.lv];if(!L)return;L.p++;
+  if(r==='v'){L.w++;L.tt+=S.time;if(!L.best||S.time<L.best)L.best=S.time;if(!S.mistakes&&!S.hints&&!S.lost)L.perf++;ST.streak++;if(ST.streak>ST.bestStreak)ST.bestStreak=ST.streak}
+  else{if(r==='d')L.l++;else L.a++;ST.streak=0}
+  ST.recent.unshift({lv:S.lv,r,t:S.time,m:S.mistakes,h:S.hints,at:Date.now()});ST.recent=ST.recent.slice(0,30);store.set(SKEY,ST)}
+function resetStats(){ST=null;normST();store.set(SKEY,ST);renderStats()}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const RES={v:['Vitória','res-v'],d:['Derrota','res-d'],a:['Abandono','res-a']};
+function renderStats(){
+  const T={p:0,w:0,l:0,a:0,perf:0,tt:0};LV.forEach(([k])=>{const L=ST.lv[k];for(const x in T)T[x]+=L[x]});
+  $('kpis').innerHTML=[[T.p,'jogos terminados'],[T.w,'vitórias'],[pct(T.w,T.p),'aproveitamento'],[ST.streak,'sequência atual'],[ST.bestStreak,'melhor sequência'],[T.perf,'vitórias perfeitas']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('lvcards').innerHTML=LV.map(([k,n])=>{const L=ST.lv[k];return`<article class="lvc"><h4>${n}<span>${pct(L.w,L.p)}</span></h4><div class="bar"><i style="width:${L.p?L.w/L.p*100:0}%"></i></div><dl>
+    <dt>Jogos</dt><dd>${L.p}</dd><dt>Vitórias</dt><dd>${L.w}</dd><dt>Derrotas</dt><dd>${L.l}</dd><dt>Abandonos</dt><dd>${L.a}</dd>
+    <dt>Melhor tempo</dt><dd>${L.best?fmt(L.best):'—'}</dd><dt>Tempo médio</dt><dd>${L.w?fmt(Math.round(L.tt/L.w)):'—'}</dd><dt>Perfeitas</dt><dd>${L.perf}</dd></dl></article>`}).join('');
+  const dt=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+  $('recent').innerHTML=ST.recent.length?`<table class="hist stack"><thead><tr><th>Quando</th><th>Nível</th><th>Resultado</th><th class="n">Tempo</th><th class="n">Erros</th><th class="n">Dicas</th></tr></thead><tbody>${ST.recent.map(g=>{const r=RES[g.r]||RES.a;return`<tr><td>${dt(g.at)}</td><td>${LVN[g.lv]||''}</td><td class="${r[1]}">${r[0]}</td><td class="n">${fmt(g.t|0)}</td><td class="n">${g.m|0}</td><td class="n">${g.h|0}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nenhum jogo terminado ainda.</p>'}
+$('resetStats').onclick=()=>modal(`<h2>Zerar estatísticas?</h2><p>Todos os números e o histórico deste aparelho serão apagados.</p><div class="row"><button class="btn" data-act="reset">Zerar</button><button class="btn ghost" data-act="close">Cancelar</button></div>`);
+
+/* ---------- estratégias ---------- */
+const rc=(r,c)=>(r-1)*9+c-1;
+const rowC=r=>[1,2,3,4,5,6,7,8,9].map(c=>rc(r,c)),colC=c=>[1,2,3,4,5,6,7,8,9].map(r=>rc(r,c));
+const boxC=b=>{const a=[],r0=((b-1)/3|0)*3+1,c0=((b-1)%3)*3+1;for(let r=0;r<3;r++)for(let c=0;c<3;c++)a.push(rc(r0+r,c0+c));return a};
+const obj=a=>Object.fromEntries(a);
+let figN=0;
+function diag(sp){const Z=40,xy=i=>[(i%9)*Z,(i/9|0)*Z],ctr=i=>{const[x,y]=xy(i);return[x+20,y+20]},id='ah'+(++figN);
+  let o=`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs><rect class="bgc" width="360" height="360"/>`;
+  for(const[cls,arr]of[['u',sp.unit],['k',sp.block],['f',sp.focus]])for(const i of arr||[]){const[x,y]=xy(i);o+=`<rect class="${cls}" x="${x}" y="${y}" width="${Z}" height="${Z}"/>`}
+  for(let k=1;k<9;k++)if(k%3)o+=`<path class="thin" d="M${k*Z} 0V360M0 ${k*Z}H360"/>`;
+  o+=`<path class="thick" d="M120 0V360M240 0V360M0 120H360M0 240H360"/><rect class="frame" x="0" y="0" width="360" height="360" rx="6"/>`;
+  if(sp.poly){const pts=sp.poly.map(ctr).map(p=>p.join(',')).join(' ');o+=`<polygon class="poly" points="${pts}"/>`}
+  for(const[a,b]of sp.rays||[]){const[x1,y1]=ctr(a),[x2,y2]=ctr(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),s1=21/L,s2=(L-21)/L;o+=`<line class="ray" x1="${x1+dx*s1}" y1="${y1+dy*s1}" x2="${x1+dx*s2}" y2="${y1+dy*s2}" marker-end="url(#${id})"/>`}
+  for(const[i,d]of Object.entries(sp.g||{})){const[x,y]=xy(+i);o+=`<text class="gv" x="${x+20}" y="${y+28}">${d}</text>`}
+  for(const[i,ds]of Object.entries(sp.c||{})){const[x,y]=xy(+i),st=(sp.x||{})[i]||[],on=(sp.on||{})[i]||[];
+    for(const d of ds){const cx=x+7+((d-1)%3)*13,cy=y+12+((d-1)/3|0)*12,X=st.includes(d);o+=`<text class="cd${X?' x':on.includes(d)?' on':''}" x="${cx}" y="${cy}">${d}</text>`;if(X)o+=`<path class="st" d="M${cx-5} ${cy+1}L${cx+5} ${cy-8}"/>`}}
+  if(sp.t){const[i,d]=sp.t,[x,y]=xy(i);o+=`<rect class="tgr" x="${x+2.5}" y="${y+2.5}" width="35" height="35" rx="4"/><text class="tg" x="${x+20}" y="${y+29}">${d}</text>`}
+  return`<svg class="mg" viewBox="-2 -2 364 364" role="img" aria-label="${sp.label||'Exemplo'}">${o}</svg>`}
+
+const STRATS=[
+ {id:'s-lugar',name:'Único lugar',tag:'Fácil',
+  txt:['Escolha um número e um bloco (ou uma linha, ou uma coluna). Cada vez que esse número aparece por perto, ele bloqueia uma linha ou coluna inteira.','Se dentro do bloco sobrar só uma casa livre para ele, é ali que ele vai.'],
+  tip:'Comece pelos números que mais aparecem no tabuleiro: eles bloqueiam mais casas.',
+  cap:'Os 5 de fora bloqueiam as linhas 2 e 3 e a coluna 2. No bloco 1, o 5 só cabe em L1C1.',
+  fig:{g:obj([[rc(2,6),5],[rc(3,8),5],[rc(7,2),5],[rc(1,3),8]]),unit:boxC(1),block:[rc(1,2),rc(2,1),rc(2,2),rc(2,3),rc(3,1),rc(3,2),rc(3,3)],rays:[[rc(2,6),rc(2,1)],[rc(3,8),rc(3,1)],[rc(7,2),rc(1,2)]],t:[rc(1,1),5]}},
+ {id:'s-candidato',name:'Único candidato',tag:'Fácil',
+  txt:['Agora o contrário: olhe para uma casa só e risque todos os números que já aparecem na linha, na coluna e no bloco dela.','Se sobrar um único número, é ele.'],
+  tip:'As melhores casas para testar ficam em linhas, colunas e blocos quase cheios.',
+  cap:'A linha 5 tem 1, 2 e 3, a coluna 5 tem 4, 6 e 7, e o bloco 5 tem 8 e 9. Para L5C5 só sobra o 5.',
+  fig:{g:obj([[rc(5,1),1],[rc(5,3),2],[rc(5,8),3],[rc(1,5),4],[rc(3,5),6],[rc(8,5),7],[rc(4,4),8],[rc(6,6),9]]),unit:[...new Set([...rowC(5),...colC(5),...boxC(5)])],t:[rc(5,5),5]}},
+ {id:'s-intersecao',name:'Interseção',tag:'Difícil',
+  txt:['Quando, dentro de um bloco, um número só pode ficar numa mesma linha, ele "aponta" para fora: com certeza ocupa aquela linha dentro do bloco. Então some das outras casas da linha.','Vale também ao contrário: se numa linha (ou coluna) o número só cabe dentro de um bloco, ele sai do resto desse bloco.'],
+  tip:'Fica fácil de ver com <b>Auto notas</b>: procure um número cujas notas, dentro de um bloco, estejam todas alinhadas.',
+  cap:'No bloco 1, o 4 só pode estar em L2C1 ou L2C3, ambas na linha 2. Então o 4 sai de L2C5 e L2C8.',
+  fig:{g:obj([[rc(1,1),7],[rc(1,2),1],[rc(1,3),9],[rc(2,2),8],[rc(3,1),3],[rc(3,2),6],[rc(3,3),2]]),unit:rowC(2),focus:[rc(2,1),rc(2,3)],
+   c:obj([[rc(2,1),[4,5]],[rc(2,3),[4,5]],[rc(2,5),[1,4,7]],[rc(2,8),[4,6]]]),on:obj([[rc(2,1),[4]],[rc(2,3),[4]]]),x:obj([[rc(2,5),[4]],[rc(2,8),[4]]])}},
+ {id:'s-par-exposto',name:'Par exposto',tag:'Expert',
+  txt:['Duas casas da mesma linha, coluna ou bloco com exatamente os mesmos dois candidatos formam um par: um número vai numa, o outro vai na outra.','Como os dois já têm dono, nenhuma outra casa daquela unidade pode usá-los. Com três casas e três números vale a mesma ideia (trio exposto).'],
+  tip:'Procure casas com só duas notas e compare com as vizinhas da mesma linha, coluna ou bloco.',
+  cap:'L7C2 e L7C6 só aceitam 2 e 7. Esses números saem do resto da linha 7, e L7C4, L7C8 e L7C9 ficam com um candidato cada.',
+  fig:{g:obj([[rc(7,1),3],[rc(7,3),4],[rc(7,5),6],[rc(7,7),8]]),unit:rowC(7),focus:[rc(7,2),rc(7,6)],
+   c:obj([[rc(7,2),[2,7]],[rc(7,6),[2,7]],[rc(7,4),[2,5,7]],[rc(7,8),[1,7]],[rc(7,9),[2,9]]]),on:obj([[rc(7,2),[2,7]],[rc(7,6),[2,7]]]),x:obj([[rc(7,4),[2,7]],[rc(7,8),[7]],[rc(7,9),[2]]])}},
+ {id:'s-par-oculto',name:'Par oculto',tag:'Expert',
+  txt:['É o inverso do par exposto: dois números que, dentro de uma unidade, só aparecem nas mesmas duas casas.','Essas duas casas ficam reservadas para eles, então as outras notas delas podem ser apagadas.'],
+  tip:'Conte, número por número, em quantas casas da unidade ele aparece. Dois números com as mesmas duas casas formam o par.',
+  cap:'No bloco 9, o 1 e o 6 só aparecem em L7C7 e L9C9. As outras notas dessas duas casas (3, 8 e 2) são apagadas.',
+  fig:{g:obj([[rc(7,9),5],[rc(8,8),4],[rc(9,8),9]]),unit:boxC(9),focus:[rc(7,7),rc(9,9)],
+   c:obj([[rc(7,7),[1,3,6,8]],[rc(7,8),[3,8]],[rc(8,7),[2,3,7]],[rc(8,9),[2,8]],[rc(9,7),[3,7,8]],[rc(9,9),[1,2,6]]]),on:obj([[rc(7,7),[1,6]],[rc(9,9),[1,6]]]),x:obj([[rc(7,7),[3,8]],[rc(9,9),[2]]])}},
+ {id:'s-xwing',name:'X-Wing',tag:'Expert',
+  txt:['Se um número, em duas linhas diferentes, só pode ficar nas mesmas duas colunas, ele forma um retângulo.','Seja qual for a diagonal escolhida, as duas colunas vão receber esse número numa dessas linhas. Então ele sai do resto das duas colunas. Trocando linhas por colunas, vale igual.'],
+  tip:'Escolha um número e procure linhas (ou colunas) onde ele tenha exatamente duas notas.',
+  cap:'Nas linhas 2 e 6, o 3 só cabe nas colunas 3 e 8. Por isso o 3 sai de L4C3, L8C3 e L9C8.',
+  fig:{unit:[...colC(3),...colC(8)],focus:[rc(2,3),rc(2,8),rc(6,3),rc(6,8)],poly:[rc(2,3),rc(2,8),rc(6,8),rc(6,3)],
+   c:obj([[rc(2,3),[3]],[rc(2,8),[3]],[rc(6,3),[3]],[rc(6,8),[3]],[rc(4,3),[3]],[rc(8,3),[3]],[rc(9,8),[3]]]),on:obj([[rc(2,3),[3]],[rc(2,8),[3]],[rc(6,3),[3]],[rc(6,8),[3]]]),x:obj([[rc(4,3),[3]],[rc(8,3),[3]],[rc(9,8),[3]]])}},
+ {id:'s-xywing',name:'XY-Wing',tag:'Radical',
+  txt:['Três casas com dois candidatos cada: um pivô (1,2) e duas pinças que enxergam o pivô, (1,3) e (2,3).','Se o pivô for 1, a pinça (1,3) vira 3. Se for 2, a pinça (2,3) vira 3. De qualquer jeito uma das pinças é 3, então toda casa que enxerga as duas pinças não pode ser 3.'],
+  tip:'Aparece muito no Radical. Ligue Auto notas e procure casas de duas notas formando um "L".',
+  cap:'Pivô L5C5 (1,2), pinças L5C8 (1,3) e L2C5 (2,3). L2C8 enxerga as duas pinças, então o 3 sai dela.',
+  fig:{focus:[rc(5,5),rc(5,8),rc(2,5)],block:[rc(2,8)],rays:[[rc(5,5),rc(5,8)],[rc(5,5),rc(2,5)],[rc(5,8),rc(2,8)],[rc(2,5),rc(2,8)]],
+   c:obj([[rc(5,5),[1,2]],[rc(5,8),[1,3]],[rc(2,5),[2,3]],[rc(2,8),[3,4,8]]]),on:obj([[rc(5,5),[1,2]],[rc(5,8),[1,3]],[rc(2,5),[2,3]]]),x:obj([[rc(2,8),[3]]])}},
+ {id:'s-avancadas',name:'Para ir além',tag:'Radical',nofig:true,
+  txt:['Alguns tabuleiros do Radical pedem técnicas ainda mais longas:'],
+  list:['<b>Swordfish</b>: o X-Wing com três linhas e três colunas.','<b>Cadeias e coloração</b>: siga um número por casas onde ele tem só duas opções ("se aqui é 7, ali não é") até achar uma casa que não pode ser 7 em nenhum dos casos.','<b>Tentativa</b>: escolha uma casa com duas notas, suponha uma delas e siga. Se der contradição, a resposta é a outra. É o último recurso.'],
+  tip:'Quando a Dica não acha um passo com as técnicas desta página, ela revela a casa com menos candidatos para destravar o jogo.'}
+];
+$('toc').innerHTML=STRATS.map(s=>`<a href="#${s.id}">${s.name}</a>`).join('');
+$('strats').innerHTML=STRATS.map(s=>`<article class="strat${s.nofig?' nofig':''}" id="${s.id}">
+  ${s.fig?`<figure>${diag(Object.assign({label:s.cap},s.fig))}<figcaption>${s.cap}</figcaption></figure>`:''}
+  <div class="sh"><span class="tag${s.tag==='Radical'?' rad':''}">${s.tag}</span><h3>${s.name}</h3></div><div class="sb">${s.txt.map(t=>`<p>${t}</p>`).join('')}${s.list?`<ul>${s.list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}<p class="tip">${s.tip}</p></div></article>`).join('');
+const TKEY={'Único lugar':'s-lugar','Único candidato':'s-candidato','Interseção':'s-intersecao','Par exposto':'s-par-exposto','Par oculto':'s-par-oculto','X-Wing':'s-xwing'};
+
+/* ---------- navegação entre páginas ---------- */
+let navHere=false;
+function go(h){navHere=true;if(location.hash==='#'+h)route();else location.hash=h}
+function closePage(){if(navHere){navHere=false;history.back()}else{location.hash='';route()}}
+function route(){const h=location.hash.slice(1);const pg=h.startsWith('s-')?'estrategias':h;
+  $('pg-estrategias').hidden=pg!=='estrategias';$('pg-estatisticas').hidden=pg!=='estatisticas';
+  const was=pageOpen;pageOpen=pg==='estrategias'||pg==='estatisticas';
+  if(!pageOpen){navHere=false;document.body.style.overflow='';return}
+  document.body.style.overflow='hidden';
+  const page=$('pg-'+pg);
+  if(pg==='estatisticas')renderStats();
+  if(h.startsWith('s-')){const el=document.getElementById(h);if(el)requestAnimationFrame(()=>el.scrollIntoView())}else if(!was)page.scrollTop=0}
+addEventListener('hashchange',route);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closePage);
+$('toc').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth'})});
+
 const saved=store.get(KEY);
 if(saved&&saved.puz&&saved.puz.length===81&&!saved.done){S=saved;S.hist=S.hist||[];render();if(S.over)overModal()}
 else start(saved&&saved.lv||'medio');
+route();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

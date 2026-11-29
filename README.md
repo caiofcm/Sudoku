@@ -1,6 +1,6 @@
-# Sudoku Clássico
+# Sudokuritiba
 
-Sudoku em uma página só, com 5 níveis (Fácil, Médio, Difícil, Expert, Radical), notas, auto notas, dicas explicadas passo a passo, desfazer, limite de 3 erros e cronômetro. Funciona offline e pode ser instalado como app (PWA).
+Sudoku em uma página só, com 5 níveis (Fácil, Médio, Difícil, Expert, Radical), notas, auto notas, dicas explicadas passo a passo, desfazer, limite de 3 erros, cronômetro, página de estratégias com diagramas e estatísticas por nível. Funciona offline e pode ser instalado como app (PWA).
 
 ## Instalar no celular
 - **Android (Chrome):** abra o site → menu ⋮ → *Instalar app* / *Adicionar à tela inicial*.
