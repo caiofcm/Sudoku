@@ -1,9 +1,9 @@
 // Aumente a versão a cada atualização para forçar o novo cache.
-const CACHE = 'sudokuritiba-v8';
+const CACHE = 'sudokuritiba-v9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -15,7 +15,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   // Página: rede primeiro (pega atualizações), cache se estiver offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r; })
+    // no-cache: sempre confere com o servidor, ignorando o cache HTTP de 10 min do GitHub Pages.
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r; })
       .catch(() => caches.match('index.html')));
     return;
   }
