@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .zone{background:var(--zone)}.hl{background:var(--hint)}.same{background:var(--same)}.clash{background:var(--errbg)}.sel{background:var(--sel)}
 .target{box-shadow:inset 0 0 0 3px var(--hintc)}
 .notes{position:absolute;inset:7%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(100cqw / 9 * .25);color:var(--muted);font-weight:500}
-.notes span{display:grid;place-items:center}.notes .off{visibility:hidden}.notes .nm{background:var(--same);color:var(--user);font-weight:700;border-radius:25%;margin:2%}
+.notes span{display:grid;place-items:center}.notes .nx{color:var(--err);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}.notes .off{visibility:hidden}.notes .nm{background:var(--same);color:var(--user);font-weight:700;border-radius:25%;margin:2%}
 .cover{position:absolute;inset:0;background:var(--board);border:2.5px solid var(--thick);border-radius:10px;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center}
 .cover[hidden]{display:none}.cover h2{margin:0;font-size:28px}
 .hint{background:var(--hint);border-radius:14px;padding:14px 16px;margin-bottom:14px}
@@ -273,7 +273,7 @@ function coreFactory(){
     for(const u of ORDER)for(let d=1;d<=9;d++){const m=bit(d);let pos=-1,k=0,has=false;
       for(const i of UNITS[u]){if(g[i]===d){has=true;break}if(!g[i]&&(c[i]&m)){k++;pos=i}}
       if(!has&&k===1)return{t:'place',i:pos,d,lvl:1,tech:'Único lugar',cells:UNITS[u],why:`${cap(em(u))}, o ${d} só cabe em ${cn(pos)}.`}}
-    for(let i=0;i<81;i++)if(!g[i]&&pop(c[i])===1){const d=dig(c[i]);return{t:'place',i,d,lvl:1,tech:'Único candidato',cells:PEERS[i],why:`Em ${cn(i)} só resta o ${d}: os outros números já estão descartados pela linha, coluna e bloco.`}}
+    for(let i=0;i<81;i++)if(!g[i]&&pop(c[i])===1){const d=dig(c[i]);return{t:'place',i,d,lvl:1,tech:'Único candidato',cells:PEERS[i],why:`Em ${cn(i)} só resta o ${d} como candidato.`}}
     for(let b=18;b<27;b++)for(let d=1;d<=9;d++){const m=bit(d),cs=UNITS[b].filter(i=>!g[i]&&(c[i]&m));if(cs.length<2)continue;
       for(const k of [0,1]){const lu=k?9+cs[0]%9:(cs[0]/9|0);if(!cs.every(i=>UOF[i][k]===lu))continue;
         const el=UNITS[lu].filter(i=>!g[i]&&(c[i]&m)&&UOF[i][2]!==b);
@@ -358,15 +358,15 @@ const baseCls=i=>'cell'+(i%9===2||i%9===5?' br':'')+((i/9|0)===2||(i/9|0)===5?' 
 
 function render(){
   if(!S)return;
-  const g=S.grid,sel=S.sel,sv=sel>=0?g[sel]:0,zone=new Set(sel>=0?C.PEERS[sel]:[]),hl=new Set(hint?hint.cells:[]),clash=new Set();
+  const g=S.grid,sel=S.sel,sv=sel>=0?g[sel]:0,zone=new Set(sel>=0&&!hint?C.PEERS[sel]:[]),hl=new Set(hint?hint.focus:[]),hu=new Set(hint?hint.unit:[]),he=new Set(hint&&hint.el?hint.el.map(x=>x[0]):[]),clash=new Set();
   g.forEach((v,i)=>{if(v&&v!==S.sol[i])for(const p of C.PEERS[i])if(g[p]===v)clash.add(p)});
   cells.forEach((el,i)=>{const v=g[i];let c=baseCls(i);
     if(S.puz[i])c+=' given';else if(v)c+=v!==S.sol[i]?' wrong':' user';
-    if(i===sel)c+=' sel';else if(clash.has(i))c+=' clash';else if(sv&&v===sv)c+=' same';else if(hl.has(i))c+=' hl';else if(zone.has(i))c+=' zone';
+    if(i===sel&&!hint)c+=' sel';else if(clash.has(i))c+=' clash';else if(he.has(i))c+=' clash';else if(hl.has(i))c+=' hl';else if(sv&&v===sv&&!hint)c+=' same';else if(hu.has(i)||zone.has(i))c+=' zone';
     if(hint&&hint.i===i)c+=' target';
     el.className=c;
     if(v)el.textContent=v;
-    else if(S.notes[i])el.innerHTML='<div class="notes">'+[1,2,3,4,5,6,7,8,9].map(d=>`<span class="${S.notes[i]&C.bit(d)?'':'off'}${sv===d?' nm':''}">${d}</span>`).join('')+'</div>';
+    else if(S.notes[i]||(hint&&hint.show&&hint.show[i])){const nm=hint&&hint.show&&hint.show[i]?hint.show[i]:S.notes[i],xs=hint&&hint.xm?hint.xm[i]||0:0,on=hint&&hint.on?hint.on[i]||0:0;el.innerHTML='<div class="notes">'+[1,2,3,4,5,6,7,8,9].map(d=>{const b=C.bit(d);return`<span class="${nm&b?'':'off'}${xs&b?' nx':on&b?' nm':(!hint&&sv===d)?' nm':''}">${d}</span>`}).join('')+'</div>'}
     else el.textContent='';
     el.setAttribute('aria-label',`${C.cn(i)}: ${v||'vazia'}`)});
   const cnt=Array(10).fill(0);g.forEach((v,i)=>{if(v&&v===S.sol[i])cnt[v]++});
@@ -407,22 +407,37 @@ function checkWin(){if(!S.grid.every((v,i)=>v===S.sol[i]))return;S.done=true;clo
     <p>${L.w} vitória${L.w>1?'s':''} no ${LVN[S.lv]} · sequência de ${ST.streak}</p>
     <div class="row"><button class="btn" data-act="same">Outro ${LVN[S.lv]}</button><button class="btn ghost" data-act="pick">Trocar nível</button><button class="btn ghost" data-act="stats">Estatísticas</button></div>`),reduce?0:900)}
 
+function hintModel(){const c=C.cands(S.grid);for(let i=0;i<81;i++)if(c[i]&&S.notes[i]&&(S.notes[i]&C.bit(S.sol[i])))c[i]&=S.notes[i];return c}
 function getHint(){
   const wr=S.grid.findIndex((v,i)=>v&&v!==S.sol[i]);
-  if(wr>=0)return{i:wr,fix:true,tech:'Corrija primeiro',cells:[wr],why:`O número em ${C.cn(wr)} está errado. Apague-o antes de seguir.`};
-  const g=S.grid.slice(),c=C.cands(g),pre=[],hl=new Set();
-  for(let n=0;n<300;n++){const s=C.step(g,c);if(!s)break;s.cells.forEach(x=>hl.add(x));
-    if(s.t==='place'){let why=s.why,tech=s.tech;
-      if(pre.length){const techs=[...new Set(pre.map(p=>p.tech))];tech=techs.join(' + ')+' → '+s.tech;
-        why=pre.slice(0,2).map(p=>p.why).join(' ')+(pre.length>2?` Mais ${pre.length-2} eliminaç${pre.length>3?'ões':'ão'} do mesmo tipo.`:'')+' Com isso: '+s.why}
-      const hard=[...pre,s].reduce((a,b)=>b.lvl>a.lvl?b:a);
-      return{i:s.i,d:s.d,tech,key:TKEY[hard.tech],cells:[...hl],why}}
-    pre.push(s);C.apply(g,c,s)}
-  const c0=C.cands(S.grid);let bi=-1,bc=10;for(let i=0;i<81;i++)if(!S.grid[i]&&C.pop(c0[i])<bc){bc=C.pop(c0[i]);bi=i}
-  return{i:bi,d:S.sol[bi],tech:'Revelar célula',key:'s-avancadas',cells:[bi],why:`Este ponto exige técnicas avançadas (cadeias e tentativas). Vou revelar ${C.cn(bi)}, a célula com menos candidatos (${bc}): é o ${S.sol[bi]}.`}}
-function showHint(){if(!playable())return;hint=getHint();if(!hint.fix)S.hints++;S.sel=hint.i;
-  $('hTech').textContent=hint.tech;$('hWhy').textContent=hint.why;$('hApply').textContent=hint.fix?'Apagar':'Aplicar';$('hHow').hidden=!hint.key;$('hintBox').hidden=false;render()}
-function applyHint(){if(!hint||!playable())return;const h=hint;push();if(h.fix)S.grid[h.i]=0;else place(h.i,h.d);S.sel=h.i;closeHint();render();checkWin()}
+  if(wr>=0)return{kind:'fix',i:wr,tech:'Corrija primeiro',focus:[wr],unit:[],why:`O número em ${C.cn(wr)} está errado. Apague-o antes de seguir.`,btn:'Apagar'};
+  const bn=S.grid.findIndex((v,i)=>!v&&S.notes[i]&&!(S.notes[i]&C.bit(S.sol[i])));
+  if(bn>=0)return{kind:'notes',i:bn,tech:'Nota errada',focus:[bn],unit:[],why:`As notas de ${C.cn(bn)} deixaram de fora o número certo. Aplicar refaz as notas dessa casa.`,btn:'Refazer notas'};
+  const base=C.cands(S.grid),c=hintModel(),g=S.grid.slice(),s=C.step(g,c);
+  if(s&&s.t==='place'){let why=s.why;
+    if(s.tech==='Único candidato')why+=C.pop(base[s.i])===1?' Os outros números já aparecem na linha, na coluna ou no bloco.':' As outras opções já foram eliminadas nas notas.';
+    return{kind:'place',i:s.i,d:s.d,tech:s.tech,key:TKEY[s.tech],why,focus:[],unit:s.tech==='Único candidato'?C.PEERS[s.i]:s.cells.filter(x=>x!==s.i),btn:'Aplicar'}}
+  if(s){const by={};for(const[i,d]of s.el)(by[d]=by[d]||[]).push(i);
+    const list=Object.entries(by).map(([d,is])=>`o ${d} de ${is.map(C.cn).join(', ')}`).join('; ');
+    const show={},xm={},on={};for(let i=0;i<81;i++)if(!S.grid[i])show[i]=c[i];
+    for(const[i,d]of s.el)xm[i]=(xm[i]||0)|C.bit(d);
+    const E=s.el.reduce((m,[,d])=>m|C.bit(d),0);
+    for(const i of s.cells)on[i]=/Wing$/.test(s.tech)&&s.tech!=='X-Wing'?c[i]:s.tech==='Par oculto'?c[i]&~(xm[i]||0):c[i]&E;
+    const missing=S.grid.some((v,i)=>!v&&!S.notes[i]);
+    return{kind:'elim',el:s.el,tech:s.tech,key:TKEY[s.tech],focus:s.cells,unit:[],show,xm,on,
+      why:`${s.why} Sai ${list}.${missing?' Aplicar também preenche as notas das casas vazias.':''}`,btn:'Aplicar'}}
+  let bi=-1,bc=10;for(let i=0;i<81;i++)if(!S.grid[i]&&C.pop(c[i])<bc){bc=C.pop(c[i]);bi=i}
+  return{kind:'place',i:bi,d:S.sol[bi],tech:'Revelar célula',key:'s-avancadas',focus:[],unit:[],btn:'Aplicar',
+    why:`Nenhuma técnica da lista resolve este ponto (ele pede cadeias ou tentativa). Vou revelar ${C.cn(bi)}, a casa com menos candidatos (${bc}): é o ${S.sol[bi]}.`}}
+function showHint(){if(!playable())return;hint=getHint();if(hint.kind==='place'||hint.kind==='elim')S.hints++;
+  S.sel=hint.kind==='elim'?-1:hint.i;
+  $('hTech').textContent=hint.tech;$('hWhy').textContent=hint.why;$('hApply').textContent=hint.btn;$('hHow').hidden=!hint.key;$('hintBox').hidden=false;render()}
+function applyHint(){if(!hint||!playable())return;const h=hint;push();
+  if(h.kind==='fix')S.grid[h.i]=0;
+  else if(h.kind==='notes')S.notes[h.i]=C.cands(S.grid)[h.i];
+  else if(h.kind==='elim'){const c=hintModel();for(let i=0;i<81;i++)S.notes[i]=S.grid[i]?0:c[i];for(const[i,d]of h.el)S.notes[i]&=~C.bit(d)}
+  else place(h.i,h.d);
+  if(h.kind!=='elim')S.sel=h.i;closeHint();render();if(h.kind==='place')checkWin()}
 function closeHint(){hint=null;$('hintBox').hidden=true}
 
 function modal(html){$('card').innerHTML=html;$('modal').hidden=false;const b=$('card').querySelector('button');if(b)b.focus()}
