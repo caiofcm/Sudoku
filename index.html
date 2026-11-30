@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .cell{position:relative;overflow:hidden;min-height:0;display:grid;place-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:calc(100cqw / 9 * .6);line-height:1;cursor:pointer;color:var(--ink);transition:background .12s}
 .cell:nth-child(9n){border-right:0}.cell:nth-child(n+73){border-bottom:0}
 .cell.br{border-right:2px solid var(--thick)}.cell.bb{border-bottom:2px solid var(--thick)}
-.given{font-weight:600}.user{color:var(--user);font-weight:600}.wrong{color:var(--err);font-weight:600}
+.given{font-weight:600}.user{color:var(--user);font-weight:600}.wrong{color:var(--err);font-weight:600}.tst{color:#d9480f;font-weight:600;font-style:italic}
 .zone{background:var(--zone)}.hl{background:var(--hint)}.same{background:var(--same)}.clash{background:var(--errbg)}.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--user)}
 .target{box-shadow:inset 0 0 0 3px var(--hintc)}
 .notes{position:absolute;inset:4%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(100cqw / 9 * .28);color:var(--note);font-weight:600}
@@ -163,6 +163,13 @@ button:focus-visible{outline:3px solid var(--hintc);outline-offset:2px}
 .empty{color:var(--muted);padding:12px 0 20px}
 .note{font-size:13px;color:var(--muted)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}}
+.testbar{flex:none;display:flex;align-items:center;gap:8px;background:#fff1e6;color:#8a2e00;border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:8px;font-size:14px;font-weight:500}
+.testbar[hidden]{display:none}.testbar span{flex:1;min-width:0;line-height:1.25}
+.testbar button{border:0;border-radius:10px;min-height:38px;padding:0 12px;font:600 14px Lexend,system-ui,sans-serif;cursor:pointer;background:#fff;color:#8a2e00;box-shadow:inset 0 0 0 1.5px #ffc8a3}
+.testbar button.keep{background:#d9480f;color:#fff;box-shadow:none}
+#board.testing{border-color:#d9480f}
+.tool#testBtn[aria-pressed=true]{color:#d9480f;background:#fff1e6;box-shadow:inset 0 0 0 1.5px #ffc8a3}
+.tools{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 /* ---- tela única, sem rolagem ---- */
 html,body{overscroll-behavior:none}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -220,6 +227,7 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
       <span>Dicas <b id="hc">0</b></span>
       <button class="timebtn" id="pause" aria-label="Pausar"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2.5" width="3.4" height="11" rx="1"/><rect x="9.6" y="2.5" width="3.4" height="11" rx="1"/></svg><span id="time">00:00</span></button>
     </div>
+    <div class="testbar" id="testBar" hidden><span>Modo teste: números em laranja não contam erro</span><button id="tDrop">Descartar</button><button class="keep" id="tKeep">Manter</button></div>
     <div class="bw">
       <div id="board" role="grid" aria-label="Tabuleiro de Sudoku"></div>
       <div class="cover" id="cover" hidden><h2>Pausado</h2><button class="btn" id="resume">Continuar</button></div>
@@ -237,6 +245,7 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
       <button class="tool" id="erase"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Apagar</button>
       <button class="tool" id="notesBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Notas<span class="badge" id="nb">off</span></button>
       <button class="tool" id="autoBtn" title="Preencher notas com todos os candidatos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Auto notas</button>
+      <button class="tool" id="testBtn" aria-pressed="false" title="Testar possibilidades sem contar erro"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.6 18.2A1.8 1.8 0 0 0 6.1 21h11.8a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg>Teste</button>
       <button class="tool" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>Dica</button>
     </div>
     <div class="pad" id="pad"></div>
@@ -263,7 +272,7 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
     <div class="lvcards" id="lvcards"></div>
     <h3 class="sec">Últimos jogos</h3>
     <div id="recent"></div>
-    <p class="note">Sudokuritiba · versão 11. Vitória perfeita: sem erros e sem dicas. Derrota: chegou a 3 erros. Abandono: começou outro jogo sem terminar. As estatísticas ficam salvas neste aparelho.</p>
+    <p class="note">Sudokuritiba · versão 12. Vitória perfeita: sem erros e sem dicas. Derrota: chegou a 3 erros. Abandono: começou outro jogo sem terminar. As estatísticas ficam salvas neste aparelho.</p>
     <button class="btn ghost" id="resetStats">Zerar estatísticas</button>
   </div>
 </section>
@@ -393,9 +402,10 @@ const baseCls=i=>'cell'+(i%9===2||i%9===5?' br':'')+((i/9|0)===2||(i/9|0)===5?' 
 function render(){
   if(!S)return;
   const g=S.grid,sel=S.sel,sv=sel>=0?g[sel]:0,zone=new Set(sel>=0&&!hint?C.PEERS[sel]:[]),hl=new Set(hint?hint.focus:[]),hu=new Set(hint?hint.unit:[]),he=new Set(hint&&hint.el?hint.el.map(x=>x[0]):[]),clash=new Set();
-  g.forEach((v,i)=>{if(v&&v!==S.sol[i])for(const p of C.PEERS[i])if(g[p]===v)clash.add(p)});
+  const T=S.test?S.test.vals:null;
+  g.forEach((v,i)=>{if(!v)return;if(T&&T[i]){for(const p of C.PEERS[i])if(g[p]===v){clash.add(p);clash.add(i)}}else if(v!==S.sol[i])for(const p of C.PEERS[i])if(g[p]===v)clash.add(p)});
   cells.forEach((el,i)=>{const v=g[i];let c=baseCls(i);
-    if(S.puz[i])c+=' given';else if(v)c+=v!==S.sol[i]?' wrong':' user';
+    if(S.puz[i])c+=' given';else if(v)c+=T&&T[i]?' tst':v!==S.sol[i]?' wrong':' user';
     if(i===sel&&!hint)c+=' sel';else if(clash.has(i))c+=' clash';else if(he.has(i))c+=' clash';else if(hl.has(i))c+=' hl';else if(sv&&v===sv&&!hint)c+=' same';else if(hu.has(i)||zone.has(i))c+=' zone';
     if(hint&&hint.i===i)c+=' target';
     el.className=c;
@@ -403,13 +413,14 @@ function render(){
     else if(S.notes[i]||(hint&&hint.show&&hint.show[i])){const nm=hint&&hint.show&&hint.show[i]?hint.show[i]:S.notes[i],xs=hint&&hint.xm?hint.xm[i]||0:0,on=hint&&hint.on?hint.on[i]||0:0;el.innerHTML='<div class="notes">'+[1,2,3,4,5,6,7,8,9].map(d=>{const b=C.bit(d);return`<span class="${nm&b?'':'off'}${xs&b?' nx':on&b?' nm':(!hint&&sv===d)?' nm':''}">${d}</span>`}).join('')+'</div>'}
     else el.textContent='';
     el.setAttribute('aria-label',`${C.cn(i)}: ${v||'vazia'}`)});
-  const cnt=Array(10).fill(0);g.forEach((v,i)=>{if(v&&v===S.sol[i])cnt[v]++});
+  const cnt=Array(10).fill(0);g.forEach((v,i)=>{if(v&&v===S.sol[i]&&!(T&&T[i]))cnt[v]++});
   const pm=sel>=0&&!g[sel]?S.notes[sel]:0;
   nums.forEach((b,k)=>{const d=k+1;b.classList.toggle('full',cnt[d]>=9);b.classList.toggle('picked',!!(pm&C.bit(d)));b.querySelector('small').textContent=9-cnt[d]});
   $('pad').classList.toggle('notesOn',S.notesMode);
   $('notesBtn').setAttribute('aria-pressed',S.notesMode);$('nb').textContent=S.notesMode?'on':'off';
   $('undo').disabled=!S.hist.length;
-  {const tot=S.puz.filter(v=>!v).length,ok=S.grid.filter((v,i)=>!S.puz[i]&&v&&v===S.sol[i]).length;$('fill').textContent=ok+'/'+tot}$('mis').textContent=S.mistakes+'/3';$('hc').textContent=S.hints;$('time').textContent=fmt(S.time);
+  $('testBar').hidden=!S.test;$('testBtn').setAttribute('aria-pressed',!!S.test);board.classList.toggle('testing',!!S.test);$('hintBtn').disabled=!!S.test;$('autoBtn').disabled=false;
+  {const tot=S.puz.filter(v=>!v).length,ok=S.grid.filter((v,i)=>!S.puz[i]&&v&&v===S.sol[i]&&!(S.test&&S.test.vals[i])).length;$('fill').textContent=ok+'/'+tot}$('mis').textContent=S.mistakes+'/3';$('hc').textContent=S.hints;$('time').textContent=fmt(S.time);
   [...$('levels').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.lv===S.lv));
   $('cover').hidden=!S.paused;
   save()}
@@ -418,7 +429,7 @@ function anim(i,kind){if(reduce)return;const el=cells[i];
   kind==='ok'?el.animate([{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:220,easing:'ease-out'})
   :el.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:240})}
 const playable=()=>S&&!S.done&&!S.paused&&!S.over&&!busy&&!pageOpen;
-function push(){S.hist.push([S.grid.slice(),S.notes.slice()]);if(S.hist.length>200)S.hist.shift()}
+function push(){S.hist.push([S.grid.slice(),S.notes.slice(),S.test?S.test.vals.slice():null]);if(S.hist.length>200)S.hist.shift()}
 function place(i,d){S.grid[i]=d;S.notes[i]=0;for(const p of C.PEERS[i])S.notes[p]&=~C.bit(d);anim(i,'ok');unitDone(i)}
 function unitDone(i){if(reduce)return;const col=getComputedStyle(document.documentElement).getPropertyValue('--same').trim()||'#c9d3ff';
   for(const u of C.UOF[i]){const cs=C.UNITS[u];if(!cs.every(j=>S.grid[j]&&S.grid[j]===S.sol[j]))continue;
@@ -436,17 +447,29 @@ function confetti(){if(reduce)return;const cv=document.createElement('canvas');c
 
 
 function input(d){if(!playable())return;const i=S.sel;if(i<0||S.puz[i])return;
+  if(S.test&&!S.notesMode){const T=S.test.vals;if(S.grid[i]&&!T[i]&&S.grid[i]===S.sol[i])return;if(S.grid[i]===d&&T[i])return;push();
+    S.grid[i]=d;T[i]=d;S.notes[i]=0;for(const p of C.PEERS[i])S.notes[p]&=~C.bit(d);anim(i,'ok');closeHint();render();return}
   if(S.notesMode){if(S.grid[i])return;push();S.notes[i]^=C.bit(d)}
   else{if(S.grid[i]===d||(S.grid[i]&&S.grid[i]===S.sol[i]))return;push();
     if(d===S.sol[i])place(i,d);
     else{S.grid[i]=d;S.notes[i]=0;S.mistakes++;anim(i,'err');if(S.mistakes>=3){S.over=true;S.lost=true;closeHint();render();return overModal()}}}
   closeHint();render();checkWin()}
 function erase(){if(!playable())return;const i=S.sel;if(i<0||S.puz[i])return;
+  if(S.test&&S.test.vals[i]){push();S.grid[i]=0;S.test.vals[i]=0;closeHint();render();return}
   if(S.grid[i]&&S.grid[i]!==S.sol[i]){push();S.grid[i]=0}else if(!S.grid[i]&&S.notes[i]){push();S.notes[i]=0}else return;
   closeHint();render()}
 function autoNotes(){if(!playable())return;const c=C.cands(S.grid);let ch=false;for(let i=0;i<81;i++)if(!S.grid[i]&&S.notes[i]!==c[i])ch=true;if(!ch)return;push();for(let i=0;i<81;i++)S.notes[i]=S.grid[i]?0:c[i];closeHint();render()}
-function undo(){if(!S||S.done||busy||!S.hist.length)return;const[g,n]=S.hist.pop();S.grid=g;S.notes=n;closeHint();render()}
-function checkWin(){if(!S.grid.every((v,i)=>v===S.sol[i]))return;S.done=true;closeHint();
+function testStart(){if(!playable()||S.test)return;closeHint();S.test={snap:[S.grid.slice(),S.notes.slice()],vals:Array(81).fill(0),h0:S.hist.length};render()}
+function testEnd(keep){if(!S||!S.test)return;const t=S.test,[g0,n0]=t.snap;S.hist.length=Math.min(S.hist.length,t.h0);S.test=null;
+  if(!keep){S.grid=g0;S.notes=n0;closeHint();render();return}
+  S.hist.push([g0.slice(),n0.slice(),null]);
+  let bad=0;for(let i=0;i<81;i++)if(t.vals[i]&&S.grid[i]===t.vals[i]&&t.vals[i]!==S.sol[i]){bad++;S.mistakes++;anim(i,'err')}
+  closeHint();render();
+  if(S.mistakes>=3){S.over=true;S.lost=true;render();return overModal()}
+  checkWin()}
+function testMenu(){if(!S||!S.test)return testStart();modal(`<h2>Encerrar o teste?</h2><p>Descartar volta o tabuleiro para como estava antes do teste. Manter transforma os números do teste em jogadas normais: os errados contam como erro.</p><div class="row"><button class="btn" data-act="tdrop">Descartar</button><button class="btn ghost" data-act="tkeep">Manter</button><button class="btn ghost" data-act="close">Continuar testando</button></div>`)}
+function undo(){if(!S||S.done||busy||!S.hist.length)return;const[g,n,tv]=S.hist.pop();S.grid=g;S.notes=n;if(S.test&&tv)S.test.vals=tv;closeHint();render()}
+function checkWin(){if(S.test)return;if(!S.grid.every((v,i)=>v===S.sol[i]))return;S.done=true;closeHint();
   const L=ST.lv[S.lv],prev=L.best;record('v');const rec=!prev||S.time<prev;
   if(!reduce)cells.forEach((el,i)=>el.animate([{transform:'scale(1)'},{transform:'scale(.82)'},{transform:'scale(1)'}],{duration:360,delay:((i/9|0)+i%9)*28}));
   render();confetti();
@@ -477,7 +500,7 @@ function getHint(){
   let bi=-1,bc=10;for(let i=0;i<81;i++)if(!S.grid[i]&&C.pop(c[i])<bc){bc=C.pop(c[i]);bi=i}
   return{kind:'place',i:bi,d:S.sol[bi],tech:'Revelar célula',key:'s-avancadas',focus:[],unit:[],btn:'Aplicar',
     why:`Nenhuma técnica da lista resolve este ponto (ele pede cadeias ou tentativa). Vou revelar ${C.cn(bi)}, a casa com menos candidatos (${bc}): é o ${S.sol[bi]}.`}}
-function showHint(){if(!playable())return;hint=getHint();if(hint.kind==='place'||hint.kind==='elim')S.hints++;
+function showHint(){if(!playable()||S.test)return;hint=getHint();if(hint.kind==='place'||hint.kind==='elim')S.hints++;
   S.sel=hint.kind==='elim'?-1:hint.i;
   $('hTech').textContent=hint.tech;$('hWhy').textContent=hint.why;$('hApply').textContent=hint.btn;$('hHow').hidden=!hint.key;$('hintBox').hidden=false;render()}
 function applyHint(){if(!hint||!playable())return;const h=hint;push();
@@ -496,17 +519,17 @@ function askLevel(lv){if(S&&!S.done&&!S.over&&S.hist.length)modal(`<h2>Começar 
 async function start(lv){if(busy)return;if(S&&!S.done)record(S.lost?'d':'a');busy=true;closeHint();
   modal(`<div class="spin"></div><h2 style="text-align:center;font-size:20px">Gerando ${LVN[lv]}…</h2><p style="text-align:center;margin:0">${lv==='radical'?'Procurando um tabuleiro que resista à lógica simples.':'Um instante.'}</p>`);
   const x=await genAsync(lv);
-  S={lv,puz:x.p,sol:x.sol,grid:x.p.slice(),notes:Array(81).fill(0),sel:x.p.indexOf(0),notesMode:false,mistakes:0,hints:0,time:0,hist:[],done:false,over:false,paused:false,lost:false,rec:false};
+  S={lv,puz:x.p,sol:x.sol,grid:x.p.slice(),notes:Array(81).fill(0),sel:x.p.indexOf(0),notesMode:false,mistakes:0,hints:0,time:0,hist:[],done:false,over:false,paused:false,lost:false,rec:false,test:null};
   busy=false;closeModal();render()}
 
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='lv')start(b.dataset.lv);else if(a==='close')closeModal();else if(a==='pick')pickModal();else if(a==='same')start(S.lv);else if(a==='stats'){closeModal();go('estatisticas')}else if(a==='reset'){resetStats();closeModal()}
+  if(a==='lv')start(b.dataset.lv);else if(a==='close')closeModal();else if(a==='pick')pickModal();else if(a==='same')start(S.lv);else if(a==='tdrop'){closeModal();testEnd(false)}else if(a==='tkeep'){closeModal();testEnd(true)}else if(a==='stats'){closeModal();go('estatisticas')}else if(a==='reset'){resetStats();closeModal()}
   else if(a==='second'){S.over=false;S.mistakes=2;closeModal();undo()}});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!busy&&S&&!S.done&&!S.over)closeModal()});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!busy)askLevel(b.dataset.lv)});
 board.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c&&S&&!S.paused){S.sel=+c.dataset.i;render()}});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)input(+b.dataset.d)});
-$('undo').onclick=undo;$('autoBtn').onclick=autoNotes;$('erase').onclick=erase;$('hintBtn').onclick=showHint;
+$('undo').onclick=undo;$('testBtn').onclick=testMenu;$('tDrop').onclick=()=>testEnd(false);$('tKeep').onclick=()=>testMenu();$('autoBtn').onclick=autoNotes;$('erase').onclick=erase;$('hintBtn').onclick=showHint;
 $('notesBtn').onclick=()=>{if(S){S.notesMode=!S.notesMode;render()}};
 $('hApply').onclick=applyHint;$('hHow').onclick=()=>{if(hint&&hint.key)go(hint.key)};$('hClose').onclick=()=>{closeHint();render()};
 $('newBtn').onclick=()=>{if(!busy)pickModal()};
@@ -520,6 +543,7 @@ document.addEventListener('keydown',e=>{if(pageOpen&&e.key==='Escape'&&$('modal'
   if(k==='n'||k==='N'){S.notesMode=!S.notesMode;return render()}
   if(k==='h'||k==='H')return showHint();
   if(k==='a'||k==='A')return autoNotes();
+  if(k==='t'||k==='T')return testMenu();
   const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
   if(mv&&!S.paused){e.preventDefault();let i=S.sel<0?40:S.sel;const r=i/9|0,c=i%9;
     if(mv===-1)i=r*9+(c+8)%9;else if(mv===1)i=r*9+(c+1)%9;else i=(i+mv+81)%81;S.sel=i;render()}});
